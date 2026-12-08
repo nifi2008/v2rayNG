@@ -122,6 +122,7 @@ open class MainActivity : HelperBaseComponentActivity() {
                 onBack = { showAutoConnect = false },
                 onConnect = { guid ->
                     mainViewModel.updateSelectedGuid(guid)
+                    mainViewModel.onAction(MainAction.RefreshGroups)
                     LauncherManager.restartServiceOrStart(this, ::requestServiceStart)
                 }
             )
@@ -166,6 +167,7 @@ open class MainActivity : HelperBaseComponentActivity() {
             return
         }
         val intent = when (destination) {
+            MainDestination.AutoConnect -> return
             MainDestination.Subscriptions -> Intent(this, SubSettingActivity::class.java)
             MainDestination.PerAppProxy -> Intent(this, PerAppProxyActivity::class.java)
             MainDestination.Routing -> Intent(this, RoutingSettingActivity::class.java)
