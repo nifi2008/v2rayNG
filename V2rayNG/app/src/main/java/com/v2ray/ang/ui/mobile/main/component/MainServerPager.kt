@@ -331,7 +331,7 @@ private fun ServerListPage(
                         row = row,
                         isSelected = row.guid == selectedGuid,
                         actions = actions,
-                        onTestPing = onTestPing
+                        onTestPing = { onTestPing(row.guid) }
                     )
                     ItemDivider()
                 }
