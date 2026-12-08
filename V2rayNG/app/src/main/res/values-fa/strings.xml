@@ -594,6 +594,11 @@
     <string name="sub_info_open_support">باز کردن لینک پشتیبانی</string>
     <string name="sub_info_open_page">باز کردن صفحه اطلاعات اشتراک</string>
     <string name="sub_info_unlimited">نامحدود</string>
+    <string name="sub_info_expiry_date">تاریخ انقضا: %1$s</string>
+    <string name="sub_info_remaining_days">%1$d روز باقی‌مانده</string>
+    <string name="sub_info_expired">منقضی شده</string>
+    <string name="sub_info_usage_percent">%1$d٪ مصرف‌شده</string>
+    <string name="sub_info_last_updated">آخرین بروزرسانی: %1$s</string>
 
     <string name="action_exit">خروج</string>
     <string name="action_back">بازگشت</string>
