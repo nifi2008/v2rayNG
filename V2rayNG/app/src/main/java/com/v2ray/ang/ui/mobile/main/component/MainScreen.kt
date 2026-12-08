@@ -270,7 +270,7 @@ fun MainScreen(
 
                             GroupPagerPage(
                                 groupId = group.id,
-                                subscriptions = subscriptionCaches,
+                                subscriptions = subscriptionCaches.filter { it.guid == group.id },
                                 mainViewModel = mainViewModel,
                                 selectedGuid = selectedGuid,
                                 locateTarget = uiState.locateTarget,
