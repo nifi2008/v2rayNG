@@ -60,12 +60,6 @@ fun MainBottomBar(
     val twoLinesHeight = with(density) { (TEXT_MAX_SP * TEXT_LINE_HEIGHT_FACTOR * 2).sp.toDp() }
     val trackHeight = maxOf(KNOB_SIZE + 4.dp, twoLinesHeight + 20.dp)
     val knobInset = (trackHeight - KNOB_SIZE) / 2
-    val maxOffset = with(density) { (BAR_MAX_WIDTH - 32.dp - KNOB_SIZE - knobInset * 2).toPx() }
-    val animatedX by animateFloatAsState(
-        targetValue = if (isRunning) maxOffset else 0f,
-        animationSpec = tween(320),
-        label = "connectionThumbPosition"
-    )
     LaunchedEffect(isRunning) { dragging = false; dragX = 0f }
 
     Box(
@@ -74,7 +68,13 @@ fun MainBottomBar(
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.fillMaxWidth().height(trackHeight)) {
+            BoxWithConstraints(Modifier.fillMaxWidth().height(trackHeight)) {
+                val maxOffset = with(density) { (maxWidth - KNOB_SIZE).toPx() }
+                val animatedX by animateFloatAsState(
+                    targetValue = if (isRunning) maxOffset else 0f,
+                    animationSpec = tween(320),
+                    label = "connectionThumbPosition"
+                )
                 Box(Modifier.matchParentSize().shadow(3.dp, CircleShape)
                     .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
 
