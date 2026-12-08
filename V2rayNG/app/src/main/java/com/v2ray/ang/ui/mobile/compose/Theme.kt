@@ -65,6 +65,38 @@ private val LightColor = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE5E5E5), // Light Gray
 )
 
+private val NeonBlueColor = darkColorScheme(
+    primary = Color(0xFF35D9FF),
+    onPrimary = Color(0xFF001A22),
+    primaryContainer = Color(0xFF073B56),
+    onPrimaryContainer = Color(0xFFBDEFFF),
+    secondary = Color(0xFF6D9BFF),
+    onSecondary = Color(0xFF061A3B),
+    secondaryContainer = Color(0xFF173B75),
+    onSecondaryContainer = Color(0xFFDCE7FF),
+    tertiary = Color(0xFF53F2D0),
+    onTertiary = Color(0xFF00382F),
+    tertiaryContainer = Color(0xFF005145),
+    onTertiaryContainer = Color(0xFFB1F8E8),
+    background = Color(0xFF050B16),
+    onBackground = Color(0xFFE6F4FF),
+    surface = Color(0xFF081323),
+    onSurface = Color(0xFFE6F4FF),
+    surfaceVariant = Color(0xFF14253B),
+    onSurfaceVariant = Color(0xFFB3C9DF),
+    outline = Color(0xFF52718F),
+    outlineVariant = Color(0xFF263D58),
+    surfaceContainerLowest = Color(0xFF030812),
+    surfaceContainerLow = Color(0xFF07111F),
+    surfaceContainer = Color(0xFF0A192B),
+    surfaceContainerHigh = Color(0xFF10243A),
+    surfaceContainerHighest = Color(0xFF18304A),
+    error = Color(0xFFFF6B86),
+    onError = Color(0xFF410014),
+    errorContainer = Color(0xFF7F1635),
+    onErrorContainer = Color(0xFFFFD9E1),
+)
+
 private val DarkColor = darkColorScheme(
     primary = Color(0xFFC0C0C0), // Silver Gray
     onPrimary = Color(0xFF303030), // Dark Gray
@@ -146,7 +178,7 @@ fun resolveDarkTheme(): Boolean {
     val mode by ThemeManager.themeMode.collectAsState()
     return when (mode) {
         "1" -> false
-        "2" -> true
+        "2", "3" -> true
         else -> isSystemInDarkTheme()
     }
 }
@@ -159,12 +191,13 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     val dynamicColor by ThemeManager.dynamicColorEnabled.collectAsState()
+    val themeMode by ThemeManager.themeMode.collectAsState()
     val context = LocalContext.current
     val colorScheme = when {
+        themeMode == "3" -> NeonBlueColor
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColor
         else -> LightColor
     }
