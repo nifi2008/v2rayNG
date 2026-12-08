@@ -227,7 +227,7 @@ private fun ServerListPage(
         LocateTargetEffect(locateTarget, rows, gridState, onLocateHandled)
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(3),
             state = gridState,
             modifier = Modifier
                 .fillMaxSize()
