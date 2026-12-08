@@ -102,11 +102,6 @@ fun AboutScreen(
                 onClick = { viewModel.openIssuesUrl(context) }
             )
             SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_telegram_24dp),
-                title = stringResource(R.string.title_tg_channel),
-                onClick = { viewModel.openTelegramChannelUrl(context) }
-            )
-            SettingsMenuItem(
                 icon = painterResource(R.drawable.ic_privacy_24dp),
                 title = stringResource(R.string.title_privacy_policy),
                 onClick = { viewModel.openPrivacyPolicyUrl(context) }
