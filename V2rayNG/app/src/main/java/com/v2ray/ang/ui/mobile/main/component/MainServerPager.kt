@@ -152,7 +152,7 @@ private fun serverProtocolDescription(profile: ProfileItem): String {
 fun GroupPagerPage(
     groupId: String,
     subscriptions: List<SubscriptionCache>,
-    onTestPing: () -> Unit,
+    onTestPing: (String) -> Unit,
     mainViewModel: MainViewModel,
     selectedGuid: String?,
     locateTarget: LocateTarget?,
@@ -629,7 +629,7 @@ private fun ServerListItem(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     testResult,
-                    modifier = Modifier.clickable(onClick = onTestPing),
+                    modifier = Modifier.clickable(onClick = { onTestPing(row.guid) }),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
                     maxLines = 1,

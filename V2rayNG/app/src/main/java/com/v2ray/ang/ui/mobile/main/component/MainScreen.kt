@@ -271,7 +271,7 @@ fun MainScreen(
                             GroupPagerPage(
                                 groupId = group.id,
                                 subscriptions = subscriptionCaches.filter { it.guid == group.id },
-                                onTestPing = { onAction(MainAction.TestCurrentServer) },
+                                onTestPing = { guid -> mainViewModel.updateSelectedGuid(guid); onAction(MainAction.TestCurrentServer) },
                                 mainViewModel = mainViewModel,
                                 selectedGuid = selectedGuid,
                                 locateTarget = uiState.locateTarget,
