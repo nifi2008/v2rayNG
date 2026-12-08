@@ -87,7 +87,7 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
                     verticalArrangement = Arrangement.Center
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.netishield_logo),
+                        painter = painterResource(R.drawable.nifi_launcher_foreground),
                         contentDescription = stringResource(R.string.app_name),
                         modifier = Modifier.size(120.dp)
                     )

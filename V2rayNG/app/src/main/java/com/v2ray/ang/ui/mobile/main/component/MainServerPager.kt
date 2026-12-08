@@ -152,6 +152,7 @@ private fun serverProtocolDescription(profile: ProfileItem): String {
 fun GroupPagerPage(
     groupId: String,
     subscriptions: List<SubscriptionCache>,
+    onTestPing: () -> Unit,
     mainViewModel: MainViewModel,
     selectedGuid: String?,
     locateTarget: LocateTarget?,
@@ -189,6 +190,7 @@ fun GroupPagerPage(
     ServerListPage(
         rows = groupState.rows,
         subscriptions = subscriptions,
+        onTestPing = onTestPing,
         selectedGuid = selectedGuid,
         locateTarget = groupLocateTarget,
         canReorder = canReorder,
@@ -214,6 +216,7 @@ private class ServerRowActions(
 private fun ServerListPage(
     rows: List<ServerRowUiModel>,
     subscriptions: List<SubscriptionCache>,
+    onTestPing: () -> Unit,
     selectedGuid: String?,
     locateTarget: LocateTarget?,
     canReorder: Boolean,
@@ -259,7 +262,8 @@ private fun ServerListPage(
                         row = row,
                         isSelected = row.guid == selectedGuid,
                         doubleColumnDisplay = true,
-                        actions = actions
+                        actions = actions,
+                        onTestPing = onTestPing
                     )
                 }
                 if (canReorder && reorderableGridState != null) {
@@ -313,7 +317,8 @@ private fun ServerListPage(
                                 ServerItemRow(
                                     row = row,
                                     isSelected = row.guid == selectedGuid,
-                                    actions = actions
+                                    actions = actions,
+                                    onTestPing = onTestPing
                                 )
                             }
                             ItemDivider()
@@ -460,13 +465,15 @@ private fun LocateTargetEffect(
 private fun ServerItemRow(
     row: ServerRowUiModel,
     isSelected: Boolean,
-    actions: ServerRowActions
+    actions: ServerRowActions,
+    onTestPing: () -> Unit
 ) {
     ServerListItem(
         row = row,
         isSelected = isSelected,
         doubleColumnDisplay = false,
-        actions = actions
+        actions = actions,
+        onTestPing = onTestPing
     )
 }
 
@@ -482,7 +489,8 @@ private fun ServerItemColumn(
             row = row,
             isSelected = isSelected,
             doubleColumnDisplay = doubleColumnDisplay,
-            actions = actions
+            actions = actions,
+            onTestPing = onTestPing
         )
         ItemDivider()
     }
@@ -493,7 +501,8 @@ private fun ServerListItem(
     row: ServerRowUiModel,
     isSelected: Boolean,
     doubleColumnDisplay: Boolean,
-    actions: ServerRowActions
+    actions: ServerRowActions,
+    onTestPing: () -> Unit
 ) {
     val testResult = if (row.testDelayMillis == 0L) {
         ""
@@ -611,6 +620,7 @@ private fun ServerListItem(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     testResult,
+                    modifier = Modifier.clickable(enabled = testResult.isNotBlank(), onClick = onTestPing),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
                     maxLines = 1,

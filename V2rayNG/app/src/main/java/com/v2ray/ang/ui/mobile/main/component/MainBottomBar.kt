@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absolutePadding
@@ -33,6 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -108,6 +111,23 @@ fun MainBottomBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(trackHeight)
+                    .pointerInput(isRunning) {
+                        var totalDrag = 0f
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                val threshold = size.width * 0.28f
+                                if (!isRunning && totalDrag >= threshold) {
+                                    onAction(MainAction.ToggleService)
+                                } else if (isRunning && totalDrag <= -threshold) {
+                                    onAction(MainAction.ToggleService)
+                                }
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                totalDrag += dragAmount
+                                change.consume()
+                            }
+                        )
+                    }
             ) {
                 // The clipped layer is separate from the button so its shadow is never cut off.
                 Box(
