@@ -328,7 +328,8 @@ private fun ServerListPage(
                     ServerItemRow(
                         row = row,
                         isSelected = row.guid == selectedGuid,
-                        actions = actions
+                        actions = actions,
+                        onTestPing = onTestPing
                     )
                     ItemDivider()
                 }
@@ -482,7 +483,8 @@ private fun ServerItemColumn(
     row: ServerRowUiModel,
     isSelected: Boolean,
     doubleColumnDisplay: Boolean,
-    actions: ServerRowActions
+    actions: ServerRowActions,
+    onTestPing: () -> Unit
 ) {
     Column {
         ServerListItem(
@@ -620,7 +622,7 @@ private fun ServerListItem(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     testResult,
-                    modifier = Modifier.clickable(enabled = testResult.isNotBlank(), onClick = onTestPing),
+                    modifier = Modifier.clickable(onClick = onTestPing),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
                     maxLines = 1,
