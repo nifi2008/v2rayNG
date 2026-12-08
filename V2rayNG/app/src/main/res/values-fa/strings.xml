@@ -350,6 +350,7 @@
     <string name="title_del_all_config">حذف تمام کانفیگ های گروه فعلی</string>
     <string name="title_del_duplicate_config">حذف کانفیگ های تکراری گروه فعلی</string>
     <string name="title_del_invalid_config">حذف کانفیگ های نامعتبر گروه فعلی (ابتدا آزمایش کنید)</string>
+    <string name="netishield_share_group_ping">ساخت تصویر پینگ گروه</string>
     <string name="title_export_all">صادر کردن کانفیگ‌ها به کلیپ‌بورد</string>
     <string name="title_sub_setting">اشتراک‌ها</string>
     <string name="action_add_subscription">افزودن اشتراک</string>
