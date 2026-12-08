@@ -41,7 +41,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -266,7 +265,7 @@ private fun ServerListPage(
                         isSelected = row.guid == selectedGuid,
                         doubleColumnDisplay = true,
                         actions = actions,
-                        onTestPing = onTestPing
+                        onTestPing = { onTestPing(row.guid) }
                     )
                 }
                 if (canReorder && reorderableGridState != null) {
@@ -321,7 +320,7 @@ private fun ServerListPage(
                                     row = row,
                                     isSelected = row.guid == selectedGuid,
                                     actions = actions,
-                                    onTestPing = onTestPing
+                                    onTestPing = { onTestPing(row.guid) }
                                 )
                             }
                             ItemDivider()
@@ -632,7 +631,7 @@ private fun ServerListItem(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     testResult,
-                    modifier = Modifier.clickable(onClick = { onTestPing(row.guid) }),
+                    modifier = Modifier.clickable(onClick = onTestPing),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (row.testDelayMillis < 0L) colorPingRed else colorPing,
                     maxLines = 1,
