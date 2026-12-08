@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -28,14 +29,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,10 +58,13 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.LocateTarget
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.dto.entities.ServersCache
+import com.v2ray.ang.dto.entities.SubscriptionCache
+import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.moveItem
 import com.v2ray.ang.extension.nullIfBlank
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.util.Utils
 import com.v2ray.ang.ui.mobile.compose.ItemDivider
 import com.v2ray.ang.ui.mobile.compose.ReorderableGridItem
 import com.v2ray.ang.ui.mobile.compose.ReorderableListItem
@@ -143,6 +151,7 @@ private fun serverProtocolDescription(profile: ProfileItem): String {
 @Composable
 fun GroupPagerPage(
     groupId: String,
+    subscriptions: List<SubscriptionCache>,
     mainViewModel: MainViewModel,
     selectedGuid: String?,
     locateTarget: LocateTarget?,
@@ -179,6 +188,7 @@ fun GroupPagerPage(
 
     ServerListPage(
         rows = groupState.rows,
+        subscriptions = subscriptions,
         selectedGuid = selectedGuid,
         locateTarget = groupLocateTarget,
         canReorder = canReorder,
@@ -203,6 +213,7 @@ private class ServerRowActions(
 @Composable
 private fun ServerListPage(
     rows: List<ServerRowUiModel>,
+    subscriptions: List<SubscriptionCache>,
     selectedGuid: String?,
     locateTarget: LocateTarget?,
     canReorder: Boolean,
@@ -235,6 +246,13 @@ private fun ServerListPage(
                 .verticalScrollbar(gridState),
             contentPadding = contentPadding
         ) {
+            itemsIndexed(
+                items = subscriptions,
+                key = { _, item -> "subscription-${item.guid}" },
+                span = { _, _ -> GridItemSpan(maxLineSpan) }
+            ) { _, subscription ->
+                SubscriptionUsageCard(subscription)
+            }
             itemsIndexed(items = rows, key = { _, item -> item.guid }) { _, row ->
                 val content: @Composable () -> Unit = {
                     ServerItemColumn(
@@ -275,6 +293,9 @@ private fun ServerListPage(
                 .verticalScrollbar(listState),
             contentPadding = contentPadding
         ) {
+            itemsIndexed(items = subscriptions, key = { _, item -> "subscription-${item.guid}" }) { _, subscription ->
+                SubscriptionUsageCard(subscription)
+            }
             itemsIndexed(items = rows, key = { _, item -> item.guid }) { _, row ->
                 if (canReorder && reorderableState != null) {
                     ReorderableItem(
@@ -306,6 +327,96 @@ private fun ServerListPage(
                     )
                     ItemDivider()
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionUsageCard(cache: SubscriptionCache) {
+    val subscription = cache.subscription
+    val usage = subscription.usageInfo
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+        )
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(
+                text = subscription.remarks.ifBlank { stringResource(R.string.title_sub_setting) },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (usage == null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "اطلاعات حجم و اعتبار توسط سرور ارائه نشده است",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                if (usage.total > 0L) {
+                    val progress = (usage.used.toDouble() / usage.total.toDouble()).toFloat().coerceIn(0f, 1f)
+                    val percent = (progress * 100).toInt()
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(
+                            stringResource(R.string.sub_info_traffic, usage.used.toTrafficString(), usage.total.toTrafficString()),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            stringResource(R.string.sub_info_usage_percent, percent),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    LinearProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surface
+                    )
+                } else {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.sub_info_traffic, usage.used.toTrafficString(), stringResource(R.string.sub_info_unlimited)),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                if (usage.expire > 0L) {
+                    val expiryMillis = usage.expire * 1000L
+                    val expired = expiryMillis <= System.currentTimeMillis()
+                    val daysLeft = ((expiryMillis - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0L).toInt()
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(
+                            stringResource(R.string.sub_info_expiry_date, Utils.formatTimestamp(expiryMillis)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            if (expired) stringResource(R.string.sub_info_expired)
+                            else stringResource(R.string.sub_info_remaining_days, daysLeft),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (expired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+            if (subscription.lastUpdated > 0L) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.sub_info_last_updated, Utils.formatTimestamp(subscription.lastUpdated)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
