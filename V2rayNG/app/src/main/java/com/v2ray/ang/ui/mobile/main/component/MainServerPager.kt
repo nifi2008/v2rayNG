@@ -506,6 +506,10 @@ private fun ServerListItem(
     actions: ServerRowActions,
     onTestPing: () -> Unit
 ) {
+    var countryFlag by remember(row.guid) { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    LaunchedEffect(row.guid, row.profile.server) {
+        countryFlag = ServerGeoLocator.flagFor(row.profile.server)
+    }
     val testResult = if (row.testDelayMillis == 0L) {
         ""
     } else {
@@ -555,6 +559,9 @@ private fun ServerListItem(
                 .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (!countryFlag.isNullOrBlank()) {
+                    Text(countryFlag!!, modifier = Modifier.padding(end = 6.dp), fontSize = 19.sp)
+                }
                 Text(row.remarks, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Paragraph), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (doubleColumnDisplay) {
                     IconButton(onClick = { actions.more(row.guid, row.profile) }, Modifier.size(36.dp)) {
