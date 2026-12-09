@@ -12,6 +12,8 @@ permissions:
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
+    outputs:
+      apk_files: ${{ steps.list-apks.outputs.files }}
     env:
       NDK_VERSION: '30.0.16248370'
     steps:
@@ -62,10 +64,47 @@ jobs:
           chmod +x gradlew
           ./gradlew assemblePlaystoreDebug -PNDK_VERSION="$NDK_VERSION" --stacktrace
 
-      - name: Upload debug APKs
-        uses: actions/upload-artifact@v4
+      - name: List APK files for individual downloads
+        id: list-apks
+        shell: bash
+        run: |
+          APK_DIR="V2rayNG/app/build/outputs/apk/playstore/debug"
+          FILES=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -printf '%f\n' | jq -R . | jq -s -c .)
+          if [ "$FILES" = "[]" ]; then
+            echo "No APK files were generated."
+            exit 1
+          fi
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+          echo "Found APKs: $FILES"
+
+  upload-individual-apks:
+    needs: build-debug-apk
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        apk: ${{ fromJSON(needs.build-debug-apk.outputs.apk_files) }}
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: unused-placeholder
+        continue-on-error: true
+
+      - name: Checkout source and submodules
+        uses: actions/checkout@v4
+
+      - name: Download APK build files
+        uses: actions/download-artifact@v4
         with:
           name: NetiShield-debug-APK
-          path: V2rayNG/app/build/outputs/apk/playstore/debug/*.apk
+          path: apk-bundle
+        continue-on-error: true
+
+      - name: Upload selected APK as its own artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.apk }}
+          path: apk-bundle/${{ matrix.apk }}
           if-no-files-found: error
           retention-days: 14
