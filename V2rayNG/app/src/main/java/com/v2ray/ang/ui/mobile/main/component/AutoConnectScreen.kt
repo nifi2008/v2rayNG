@@ -36,7 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.isComplexType
-import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.core.CoreConfigManager
+import com.v2ray.ang.core.CoreNativeManager
+import com.v2ray.ang.handler.SettingsManager
+import androidx.compose.ui.platform.LocalContext
 import com.v2ray.ang.handler.MmkvManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -49,8 +52,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.net.InetSocketAddress
-import java.net.Socket
 
 private data class AutoConnectCandidate(
     val guid: String,
@@ -65,6 +66,7 @@ fun AutoConnectScreen(
     onBack: () -> Unit,
     onConnect: (String) -> Unit
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var candidates by remember { mutableStateOf<List<AutoConnectCandidate>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
@@ -85,7 +87,7 @@ fun AutoConnectScreen(
             }
         }.distinctBy { it.first }
 
-        val semaphore = Semaphore(16)
+        val semaphore = Semaphore(1)
         withTimeoutOrNull(22_000) {
             coroutineScope {
                 profiles.map { (guid, profile) ->
@@ -93,15 +95,15 @@ fun AutoConnectScreen(
                         semaphore.withPermit {
                             val host = profile.server!!.trim().removePrefix("[").removeSuffix("]")
                             val port = profile.serverPort!!.toInt()
-                            val started = System.nanoTime()
-                            val reachable = runCatching {
-                                Socket().use { socket ->
-                                    socket.connect(InetSocketAddress(host, port), 1_200)
-                                }
-                            }.isSuccess
-                            if (!reachable) null else AutoConnectCandidate(
-                                guid, profile, (System.nanoTime() - started) / 1_000_000L
-                            )
+                            val probe = runCatching {
+                                val config = CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
+                                if (!config.status) -1L
+                                else CoreNativeManager.measureOutboundDelay(
+                                    config.content,
+                                    SettingsManager.getDelayTestUrl()
+                                )
+                            }.getOrDefault(-1L)
+                            if (probe <= 0L) null else AutoConnectCandidate(guid, profile, probe)
                         }
                     }
                 }.awaitAll().filterNotNull().sortedBy { it.latencyMs }
@@ -180,7 +182,7 @@ fun AutoConnectScreen(
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(if (autoMode) "پایش هوشمند روشن" else "پیدا کردن بهترین کانفیگ", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("بررسی هم‌زمان سرورها با مهلت حداکثر ۲۲ ثانیه", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("آزمایش تأخیر واقعی از مسیر هستهٔ Xray", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 }
@@ -192,17 +194,12 @@ fun AutoConnectScreen(
                         onClick = {
                             scope.launch {
                                 busy = true
-                                message = "در حال سنجش هم‌زمان کانفیگ‌های هفت ساب‌لینک…"
+                                message = "در حال آزمایش مسیر واقعی اتصال کانفیگ‌ها…"
                                 val result = scan()
                                 candidates = result
                                 applyBest(result, forceFailover = true)
                                 autoMode = result.isNotEmpty()
                                 busy = false
-                                if (result.isNotEmpty()) {
-                                    scope.launch(Dispatchers.IO) {
-                                        runCatching { AngConfigManager.updateConfigViaSubAll() }
-                                    }
-                                }
                             }
                         }
                     ) { Text(if (autoMode) "اسکن مجدد" else "اتصال خودکار") }
