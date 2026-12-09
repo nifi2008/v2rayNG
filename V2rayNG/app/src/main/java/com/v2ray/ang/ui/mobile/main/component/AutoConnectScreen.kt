@@ -151,10 +151,12 @@ fun AutoConnectScreen(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        IranOutlineBackground(Modifier.fillMaxSize())
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = onBack) { Text("بازگشت") }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -238,5 +240,6 @@ fun AutoConnectScreen(
                 }
             }
         }
+            }
     }
 }
