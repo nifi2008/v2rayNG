@@ -65,6 +65,11 @@ fun MainScreen(
     onNavigate: (MainDestination) -> Unit,
 ) {
     val context = LocalContext.current
+    var onboardingStep by rememberSaveable { mutableIntStateOf(-1) }
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("nifi_onboarding", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("completed", false)) onboardingStep = 0
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     var subscriptionCaches by remember { mutableStateOf(MmkvManager.decodeSubscriptions()) }
     DisposableEffect(lifecycleOwner) {
@@ -232,6 +237,7 @@ fun MainScreen(
             val bottomBarHeight = with(LocalDensity.current) { bottomBarHeightPx.toDp() }
 
             Box(Modifier.fillMaxSize()) {
+                IranOutlineBackground(Modifier.fillMaxSize())
                 if (groups.isNotEmpty()) {
                     Column(
                         modifier = Modifier
@@ -305,6 +311,23 @@ fun MainScreen(
                         .align(Alignment.BottomCenter)
                         .onSizeChanged { bottomBarHeightPx = it.height }
                 )
+                if (onboardingStep >= 0) {
+                    MainOnboardingOverlay(
+                        step = onboardingStep,
+                        onNext = {
+                            if (onboardingStep >= 2) {
+                                onboardingStep = -1
+                                context.getSharedPreferences("nifi_onboarding", Context.MODE_PRIVATE)
+                                    .edit().putBoolean("completed", true).apply()
+                            } else onboardingStep++
+                        },
+                        onSkip = {
+                            onboardingStep = -1
+                            context.getSharedPreferences("nifi_onboarding", Context.MODE_PRIVATE)
+                                .edit().putBoolean("completed", true).apply()
+                        }
+                    )
+                }
             }
         }
     }
