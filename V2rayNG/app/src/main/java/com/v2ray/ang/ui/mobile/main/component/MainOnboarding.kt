@@ -25,15 +25,21 @@ internal fun IranOutlineBackground(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        // Minimal, unfilled outline inspired by Iran's geographic silhouette.
+        // Simplified geographic silhouette of Iran (outline only, no fill).
+        // Coordinates follow the country's distinctive Caspian, eastern and Gulf coasts.
         val points = listOf(
-            .49f to .10f, .57f to .13f, .61f to .19f, .69f to .22f,
-            .73f to .30f, .69f to .36f, .75f to .43f, .70f to .49f,
-            .72f to .57f, .65f to .62f, .62f to .70f, .55f to .73f,
-            .52f to .83f, .44f to .88f, .39f to .82f, .34f to .78f,
-            .29f to .70f, .23f to .67f, .20f to .58f, .25f to .51f,
-            .22f to .43f, .28f to .38f, .30f to .30f, .37f to .27f,
-            .40f to .19f, .46f to .17f, .49f to .10f
+            .28f to .10f, .34f to .08f, .39f to .11f, .43f to .08f,
+            .48f to .12f, .54f to .10f, .58f to .14f, .65f to .13f,
+            .69f to .17f, .75f to .18f, .78f to .23f, .75f to .27f,
+            .80f to .31f, .78f to .36f, .83f to .40f, .79f to .45f,
+            .82f to .50f, .77f to .54f, .80f to .59f, .75f to .63f,
+            .72f to .69f, .67f to .72f, .65f to .78f, .60f to .81f,
+            .57f to .87f, .52f to .90f, .48f to .86f, .45f to .81f,
+            .41f to .79f, .38f to .74f, .34f to .72f, .31f to .67f,
+            .26f to .65f, .23f to .60f, .18f to .58f, .16f to .53f,
+            .20f to .49f, .17f to .45f, .21f to .40f, .19f to .36f,
+            .23f to .32f, .21f to .27f, .25f to .23f, .24f to .18f,
+            .28f to .10f
         )
         val path = Path().apply {
             points.forEachIndexed { index, p ->
