@@ -51,7 +51,9 @@ fun MainBottomBar(
     isRunning: Boolean,
     isDarkTheme: Boolean,
     onAction: (MainAction) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPingTargetClick: () -> Unit = {},
+    onConnectTargetClick: () -> Unit = {}
 ) {
     val textDirection = LocalLayoutDirection.current
     var dragging by remember { mutableStateOf(false) }
@@ -82,7 +84,7 @@ fun MainBottomBar(
                     Box(
                         Modifier.align(Alignment.Center).fillMaxWidth()
                             .absolutePadding(left = KNOB_SIZE + knobInset + 10.dp, right = KNOB_SIZE + knobInset + 10.dp)
-                            .clickable { onAction(MainAction.TestCurrentServer) },
+                            .clickable { onAction(MainAction.TestCurrentServer); onPingTargetClick() },
                         contentAlignment = Alignment.Center
                     ) {
                         var fontSize by remember(displayText) { mutableFloatStateOf(TEXT_MAX_SP) }
@@ -120,7 +122,7 @@ fun MainBottomBar(
                                     val toggle = if (isRunning) dragX <= maxOffset - threshold else dragX >= threshold
                                     dragging = false
                                     dragX = 0f
-                                    if (toggle) onAction(MainAction.ToggleService)
+                                    if (toggle) { onAction(MainAction.ToggleService); onConnectTargetClick() }
                                 },
                                 onDrag = { change, amount ->
                                     change.consume()
