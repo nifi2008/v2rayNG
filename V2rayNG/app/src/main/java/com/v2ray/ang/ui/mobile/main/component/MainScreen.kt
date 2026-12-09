@@ -65,6 +65,15 @@ fun MainScreen(
     onNavigate: (MainDestination) -> Unit,
 ) {
     val context = LocalContext.current
+    fun completeOnboardingStep(expected: Int) {
+        if (onboardingStep == expected) {
+            if (expected >= 2) {
+                onboardingStep = -1
+                context.getSharedPreferences("nifi_onboarding", Context.MODE_PRIVATE)
+                    .edit().putBoolean("completed", true).apply()
+            } else onboardingStep = expected + 1
+        }
+    }
     var onboardingStep by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("nifi_onboarding", Context.MODE_PRIVATE)
@@ -213,6 +222,7 @@ fun MainScreen(
                     onSearchToggle = { show: Boolean -> showSearch = show },
                     onMenuClick = { scope.launch { drawerState.open() } },
                     onAction = onAction,
+                    onAddTargetClick = { completeOnboardingStep(0) },
                     onMoreMenuAction = { action ->
                         when (action) {
                             MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
@@ -307,6 +317,8 @@ fun MainScreen(
                     isRunning = isRunning,
                     isDarkTheme = isDarkTheme,
                     onAction = onAction,
+                    onPingTargetClick = { completeOnboardingStep(1) },
+                    onConnectTargetClick = { completeOnboardingStep(2) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .onSizeChanged { bottomBarHeightPx = it.height }
