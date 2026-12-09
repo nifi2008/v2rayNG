@@ -65,6 +65,7 @@ fun MainScreen(
     onNavigate: (MainDestination) -> Unit,
 ) {
     val context = LocalContext.current
+    var onboardingStep by rememberSaveable { mutableIntStateOf(-1) }
     fun completeOnboardingStep(expected: Int) {
         if (onboardingStep == expected) {
             if (expected >= 2) {
@@ -74,7 +75,6 @@ fun MainScreen(
             } else onboardingStep = expected + 1
         }
     }
-    var onboardingStep by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences("nifi_onboarding", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("completed", false)) onboardingStep = 0
