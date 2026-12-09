@@ -12,14 +12,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -66,16 +63,19 @@ internal fun MainOnboardingOverlay(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-            drawRect(Color.Black.copy(alpha = 0.76f))
+        Canvas(Modifier.fillMaxSize()) {
             val rect = when (step) {
                 0 -> androidx.compose.ui.geometry.Rect(w * 0.78f, 0f, w, h * 0.17f)
                 1 -> androidx.compose.ui.geometry.Rect(w * 0.22f, h * 0.72f, w * 0.78f, h * 0.90f)
                 else -> androidx.compose.ui.geometry.Rect(w * 0.08f, h * 0.84f, w * 0.92f, h)
             }
-            drawRoundRect(Color.Transparent, topLeft = rect.topLeft, size = rect.size,
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(22.dp.toPx()),
-                blendMode = BlendMode.Clear)
+            val dim = Path().apply {
+                fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+                addRect(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(rect,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(22.dp.toPx())))
+            }
+            drawPath(dim, Color.Black.copy(alpha = 0.76f))
             drawRoundRect(Color(0xFF68C5FF), topLeft = rect.topLeft, size = rect.size,
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(22.dp.toPx()),
                 style = Stroke(width = 2.dp.toPx()))
