@@ -35,10 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.dto.entities.ProfileItem
-import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.core.CoreConfigManager
 import com.v2ray.ang.core.CoreNativeManager
 import com.v2ray.ang.handler.SettingsManager
+import com.v2ray.ang.service.RealPingExecutionLimiter
 import androidx.compose.ui.platform.LocalContext
 import com.v2ray.ang.handler.MmkvManager
 import kotlinx.coroutines.Dispatchers
@@ -75,33 +75,26 @@ fun AutoConnectScreen(
     var bestGuid by remember { mutableStateOf<String?>(null) }
 
     suspend fun scan(): List<AutoConnectCandidate> = withContext(Dispatchers.IO) {
-        val ids = (1..7).map { "netishield-default-$it" }
-        val profiles = ids.flatMap { subId ->
-            MmkvManager.decodeServerList(subId).mapNotNull { guid ->
-                val profile = MmkvManager.decodeServerConfig(guid) ?: return@mapNotNull null
-                if (profile.configType.isComplexType()) return@mapNotNull null
-                val host = profile.server?.trim()?.removePrefix("[")?.removeSuffix("]")
-                val port = profile.serverPort?.toIntOrNull()
-                if (host.isNullOrBlank() || port == null || port !in 1..65535) null
-                else guid to profile
-            }
+        val profiles = MmkvManager.decodeAllServerList().mapNotNull { guid ->
+            val profile = MmkvManager.decodeServerConfig(guid) ?: return@mapNotNull null
+            guid to profile
         }.distinctBy { it.first }
 
-        val semaphore = Semaphore(1)
-        withTimeoutOrNull(22_000) {
+        val semaphore = Semaphore(2)
+        withTimeoutOrNull(60_000) {
             coroutineScope {
                 profiles.map { (guid, profile) ->
                     async {
                         semaphore.withPermit {
-                            val host = profile.server!!.trim().removePrefix("[").removeSuffix("]")
-                            val port = profile.serverPort!!.toInt()
                             val probe = runCatching {
                                 val config = CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
                                 if (!config.status) -1L
-                                else CoreNativeManager.measureOutboundDelay(
-                                    config.content,
-                                    SettingsManager.getDelayTestUrl()
-                                )
+                                else RealPingExecutionLimiter.run(profile.configType) {
+                                    CoreNativeManager.measureOutboundDelay(
+                                        config.content,
+                                        SettingsManager.getDelayTestUrl()
+                                    )
+                                }
                             }.getOrDefault(-1L)
                             if (probe <= 0L) null else AutoConnectCandidate(guid, profile, probe)
                         }
