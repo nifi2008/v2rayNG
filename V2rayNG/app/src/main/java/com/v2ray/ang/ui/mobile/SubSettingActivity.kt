@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -273,36 +274,98 @@ fun SubSettingScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(6.dp))
+                            val usageInfo = subCache.subscription.usageInfo
+                            if (usageInfo != null) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 4.dp)
+                                ) {
+                                    if (usageInfo.total > 0L) {
+                                        val progress = (usageInfo.used.toDouble() / usageInfo.total.toDouble())
+                                            .toFloat().coerceIn(0f, 1f)
+                                        val percent = (progress * 100).toInt()
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.sub_info_traffic,
+                                                    usageInfo.used.toTrafficString(),
+                                                    usageInfo.total.toTrafficString()
+                                                ),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.sub_info_usage_percent, percent),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        LinearProgressIndicator(
+                                            progress = progress,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            color = MaterialTheme.colorScheme.secondary,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                        )
+                                    } else {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.sub_info_traffic,
+                                                usageInfo.used.toTrafficString(),
+                                                stringResource(R.string.sub_info_unlimited)
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    if (usageInfo.expire > 0L) {
+                                        val expiryMillis = usageInfo.expire * 1000L
+                                        val expired = expiryMillis <= System.currentTimeMillis()
+                                        val daysLeft = ((expiryMillis - System.currentTimeMillis()) / 86_400_000L)
+                                            .coerceAtLeast(0L).toInt()
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.sub_info_expiry_date,
+                                                    Utils.formatTimestamp(expiryMillis)
+                                                ),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Text(
+                                                text = if (expired) stringResource(R.string.sub_info_expired)
+                                                else stringResource(R.string.sub_info_remaining_days, daysLeft),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (expired) MaterialTheme.colorScheme.error
+                                                else MaterialTheme.colorScheme.secondary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.End,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val usageInfo = subCache.subscription.usageInfo
-                                if (usageInfo != null) {
-                                    val totalText = if (usageInfo.total > 0L) {
-                                        usageInfo.total.toTrafficString()
-                                    } else {
-                                        stringResource(R.string.sub_info_unlimited)
-                                    }
-                                    Text(
-                                        text = stringResource(R.string.sub_info_traffic, usageInfo.used.toTrafficString(), totalText),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                } else {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
                                 Text(
-                                    text = Utils.formatTimestamp(subCache.subscription.lastUpdated),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = stringResource(
+                                        R.string.sub_info_last_updated,
+                                        Utils.formatTimestamp(subCache.subscription.lastUpdated)
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1
                                 )

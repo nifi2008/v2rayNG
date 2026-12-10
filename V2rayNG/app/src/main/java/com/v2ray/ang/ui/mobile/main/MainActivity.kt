@@ -9,6 +9,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
@@ -30,6 +33,7 @@ import com.v2ray.ang.ui.mobile.UserAssetActivity
 import com.v2ray.ang.ui.mobile.base.HelperBaseComponentActivity
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
 import com.v2ray.ang.ui.mobile.main.component.MainScreen
+import com.v2ray.ang.ui.mobile.main.component.AutoConnectScreen
 import com.v2ray.ang.ui.mobile.server.ProfileEditorResult
 import com.v2ray.ang.ui.mobile.server.ServerCustomConfigActivity
 import com.v2ray.ang.ui.mobile.server.ServerGroupActivity
@@ -48,6 +52,8 @@ import com.v2ray.ang.util.Utils
 import com.v2ray.ang.vm.MainViewModel
 
 open class MainActivity : HelperBaseComponentActivity() {
+
+    private var showAutoConnect by mutableStateOf(false)
 
     protected val mainViewModel: MainViewModel by viewModels {
         MainViewModel.Factory(application)
@@ -108,8 +114,22 @@ open class MainActivity : HelperBaseComponentActivity() {
 
     @Composable
     override fun ScreenContent() {
-        BackHandler { moveTaskToBack(false) }
-        MainContent(mainViewModel, ::handleMainAction, ::navigateTo)
+        BackHandler(showAutoConnect) { showAutoConnect = false }
+        if (showAutoConnect) {
+            AutoConnectScreen(
+                isRunning = mainViewModel.uiState.value.isRunning,
+                selectedGuid = mainViewModel.uiState.value.selectedGuid,
+                onBack = { showAutoConnect = false },
+                onConnect = { guid ->
+                    mainViewModel.updateSelectedGuid(guid)
+                    mainViewModel.onAction(MainAction.RefreshGroups)
+                    LauncherManager.restartServiceOrStart(this, ::requestServiceStart)
+                }
+            )
+        } else {
+            BackHandler { moveTaskToBack(false) }
+            MainContent(mainViewModel, ::handleMainAction, ::navigateTo)
+        }
     }
 
     @Composable
@@ -142,7 +162,12 @@ open class MainActivity : HelperBaseComponentActivity() {
     }
 
     private fun navigateTo(destination: MainDestination) {
+        if (destination == MainDestination.AutoConnect) {
+            showAutoConnect = true
+            return
+        }
         val intent = when (destination) {
+            MainDestination.AutoConnect -> return
             MainDestination.Subscriptions -> Intent(this, SubSettingActivity::class.java)
             MainDestination.PerAppProxy -> Intent(this, PerAppProxyActivity::class.java)
             MainDestination.Routing -> Intent(this, RoutingSettingActivity::class.java)
