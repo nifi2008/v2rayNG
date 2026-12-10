@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - netishield-v2-auto-connect
+      - master
 
 permissions:
   contents: read
